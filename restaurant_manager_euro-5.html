@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salto Ground Control</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1A0F0A;
+    --surface: #231510;
+    --card: #2C1A12;
+    --border: #3D2518;
+    --accent: #C1692A;
+    --accent2: #F0D9B5;
+    --green: #06D6A0;
+    --red: #EF476F;
+    --blue: #74C0FC;
+    --text: #F5EDD8;
+    --muted: #9A7A60;
+    --input-bg: #150D08;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1A0F0A 0%, #2C1A12 50%, #1A0F0A 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items:center; justify-content:space-between;
+    height: 64px; position:sticky; top:0; z-index:100;
+  }
+  .logo { font-family:'DM Serif Display',serif; font-size:1.4rem; letter-spacing:.02em; }
+  .logo span { color: var(--accent); }
+  
+  /* NAV TABS */
+  nav { display:flex; gap:.25rem; }
+  .tab {
+    padding:.5rem 1.1rem; border-radius:8px; cursor:pointer;
+    font-size:.82rem; font-weight:500; letter-spacing:.03em;
+    border: none; background: transparent; color: var(--muted);
+    transition: all .2s;
+  }
+  .tab:hover { color: var(--text); background: var(--border); }
+  .tab.active { background: var(--accent); color: #fff; }
+
+  /* MAIN */
+  main { max-width:1200px; margin:0 auto; padding:2rem; }
+  .page { display:none; }
+  .page.active { display:block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* PAGE TITLE */
+  .page-title { font-family:'DM Serif Display',serif; font-size:2rem; margin-bottom:.3rem; }
+  .page-title span { color: var(--accent); }
+  .page-subtitle { color: var(--muted); font-size:.9rem; margin-bottom:2rem; }
+
+  /* KPI CARDS */
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; margin-bottom:2rem; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius:14px; padding:1.2rem 1.4rem;
+    position:relative; overflow:hidden;
+  }
+  .kpi::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent 60%,rgba(255,107,53,.05)); }
+  .kpi-label { font-size:.75rem; color:var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.5rem; }
+  .kpi-value { font-family:'DM Serif Display',serif; font-size:1.7rem; color:var(--accent2); }
+  .kpi-value.green { color:var(--green); }
+  .kpi-value.red { color:var(--red); }
+  .kpi-value.blue { color: #74C0FC; }
+  .kpi-sub { font-size:.75rem; color:var(--muted); margin-top:.25rem; }
+
+  /* GRID LAYOUT */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  @media(max-width:700px){ .two-col{ grid-template-columns:1fr; } }
+  .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.5rem; }
+  @media(max-width:900px){ .three-col{ grid-template-columns:1fr; } }
+
+  /* CARD */
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:1.5rem; margin-bottom:1.5rem;
+  }
+  .card-title {
+    font-family:'DM Serif Display',serif; font-size:1.15rem;
+    margin-bottom:1.2rem; padding-bottom:.7rem;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:.5rem;
+  }
+  .card-title .icon { font-size:1.1rem; }
+
+  /* FORM ELEMENTS */
+  .form-group { margin-bottom:1rem; }
+  label { display:block; font-size:.8rem; color:var(--muted); font-weight:500; margin-bottom:.35rem; text-transform:uppercase; letter-spacing:.05em; }
+  input[type=number], input[type=text], select {
+    width:100%; padding:.6rem .9rem;
+    background:var(--input-bg); border:1px solid var(--border);
+    border-radius:9px; color:var(--text); font-size:.92rem; font-family:inherit;
+    transition: border-color .2s;
+    -moz-appearance: textfield;
+  }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance:none; }
+  input:focus, select:focus { outline:none; border-color:var(--accent); }
+  .input-row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  .input-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.75rem; }
+
+  /* RESULT ROW */
+  .result-row {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:.6rem .9rem; border-radius:9px; margin-bottom:.4rem;
+    background:var(--surface);
+  }
+  .result-row.highlight { background:rgba(255,107,53,.1); border:1px solid rgba(255,107,53,.3); }
+  .result-row.green-hl { background:rgba(6,214,160,.1); border:1px solid rgba(6,214,160,.3); }
+  .result-row.red-hl { background:rgba(239,71,111,.1); border:1px solid rgba(239,71,111,.3); }
+  .result-label { font-size:.88rem; color:var(--muted); }
+  .result-value { font-size:.95rem; font-weight:600; }
+
+  /* TABLE */
+  .tbl { width:100%; border-collapse:collapse; font-size:.85rem; }
+  .tbl thead th {
+    background:var(--surface); padding:.65rem .8rem;
+    text-align:left; color:var(--muted); font-weight:500;
+    font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;
+    border-bottom:1px solid var(--border);
+  }
+  .tbl tbody tr:hover td { background:rgba(255,255,255,.02); }
+  .tbl td { padding:.6rem .8rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .tbl td input { background:transparent; border:none; color:var(--text); font-size:.85rem; font-family:inherit; width:100%; }
+  .tbl td input:focus { outline:none; color:var(--accent2); }
+  .tbl .total-row td { font-weight:600; background:var(--surface); color:var(--accent2); border-top:2px solid var(--border); }
+
+  /* BADGE */
+  .badge { display:inline-block; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:600; }
+  .badge-green { background:rgba(6,214,160,.15); color:var(--green); }
+  .badge-red { background:rgba(239,71,111,.15); color:var(--red); }
+  .badge-yellow { background:rgba(255,209,102,.15); color:var(--accent2); }
+
+  /* BUTTON */
+  .btn {
+    padding:.55rem 1.2rem; border-radius:9px; border:none; cursor:pointer;
+    font-family:inherit; font-size:.85rem; font-weight:500; transition:all .2s;
+  }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#e5582a; transform:translateY(-1px); }
+  .btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--border); }
+  .btn-ghost:hover { color:var(--text); border-color:var(--text); }
+  .btn-sm { padding:.35rem .8rem; font-size:.78rem; }
+  .btn-danger { background:rgba(239,71,111,.15); color:var(--red); border:1px solid rgba(239,71,111,.3); }
+
+  /* PROGRESS BAR */
+  .prog-wrap { background:var(--surface); border-radius:8px; height:10px; overflow:hidden; margin-top:.4rem; }
+  .prog-bar { height:100%; border-radius:8px; transition:width .5s ease; }
+
+  /* SECTION HEADER */
+  .section-hdr {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1rem;
+  }
+  .section-hdr h3 { font-size:.9rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+
+  /* DASHBOARD PAGE */
+  .dash-stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  @media(max-width:700px){ .dash-stat-grid{grid-template-columns:1fr 1fr;} }
+
+  /* separator */
+  .sep { height:1px; background:var(--border); margin:1.2rem 0; }
+
+  /* STATUS DOT */
+  .status { display:inline-flex; align-items:center; gap:.4rem; font-size:.8rem; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .dot-green { background:var(--green); box-shadow:0 0 6px var(--green); }
+  .dot-red { background:var(--red); box-shadow:0 0 6px var(--red); }
+  .dot-yellow { background:var(--accent2); box-shadow:0 0 6px var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" style="display:flex;align-items:center;gap:.75rem"><img src="data:image/jpeg;base64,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" style="height:48px;width:48px;object-fit:cover;border-radius:8px;border:1px solid rgba(193,105,42,.3)"><div><div style="font-family:'DM Serif Display',serif;font-size:1.1rem;letter-spacing:.03em;color:#F5EDD8">Ground <span style="color:#C1692A">Control</span></div><div style="font-size:.6rem;color:#9A7A60;letter-spacing:.12em;text-transform:uppercase">Pastawerk & Osteria</div></div></div>
+  <nav>
+    <button class="tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="tab" onclick="showPage('breakeven',this,'monthly')">Monthly Break-Even</button>
+    <button class="tab" onclick="showPage('breakeven',this,'annual')">Annual Break-Even</button>
+    <button class="tab" onclick="showPage('stock',this,'kitchen')">Stock Take</button>
+    <button class="tab" onclick="showPage('foodcost',this)">Food Cost</button>
+    <button class="tab" onclick="showPage('menupricing',this)">Menu Pricing</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- =================== DASHBOARD =================== -->
+<div id="dashboard" class="page active">
+  <p class="page-title">Good <span id="timeGreet">evening</span> 👋</p>
+  <p class="page-subtitle">Here's your restaurant at a glance — all figures update live as you enter data.</p>
+
+  <div class="kpi-grid" id="dash-kpis">
+    <div class="kpi"><div class="kpi-label">Monthly Revenue</div><div class="kpi-value" id="dk-rev">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Total Expenses</div><div class="kpi-value" id="dk-exp">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Net Profit</div><div class="kpi-value" id="dk-profit">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Food Cost %</div><div class="kpi-value" id="dk-fc">0%</div></div>
+    <div class="kpi"><div class="kpi-label">Break-Even Sales</div><div class="kpi-value blue" id="dk-be">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Margin of Safety</div><div class="kpi-value" id="dk-mos">0%</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>Revenue vs Expenses</div>
+      <div id="rev-bar-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;">
+          <span>Revenue</span><span id="rev-bar-lbl">€0</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" id="rev-bar" style="width:100%;background:var(--green)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin:.8rem 0 .4rem">
+          <span>Expenses</span><span id="exp-bar-lbl">€0</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" id="exp-bar" style="width:0%;background:var(--red)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin:.8rem 0 .4rem">
+          <span>Break-Even</span><span id="be-bar-lbl">€0</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" id="be-bar" style="width:0%;background:var(--blue)"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🚦</span>Health Check</div>
+      <div id="health-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== BREAK-EVEN =================== -->
+<div id="breakeven" class="page">
+  <p class="page-title">Break-<span>Even</span> Analysis</p>
+  <p class="page-subtitle">Enter revenue by stream and month — the app calculates your break-even for each month and the full year.</p>
+
+  <!-- BE sub-section: monthly -->
+  <div id="be-section-monthly">
+  <!-- Two section panels: Monthly + Annual -->
+  <div class="two-col" style="margin-bottom:1.5rem">
+
+    <!-- MONTHLY BREAK-EVEN PANEL -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;width:4px;height:100%;background:var(--accent);border-radius:4px 0 0 4px"></div>
+      <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:1.2rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)">
+        📅 Monthly Break-Even
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Avg Monthly Revenue</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--accent2)" id="be-avg-rev">€0</div>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Monthly Break-Even</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:#74C0FC" id="be-monthly-be">€0</div>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Avg Monthly Expenses</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text)" id="be-avg-exp">€0</div>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Avg Net Profit</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem" id="be-avg-profit">€0</div>
+        </div>
+      </div>
+      <div style="margin-top:1.2rem;padding-top:.8rem;border-top:1px solid var(--border)">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">Revenue vs Break-Even</div>
+        <div class="prog-wrap"><div class="prog-bar" id="be-monthly-prog" style="width:0%;background:var(--accent)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.3rem">
+          <span id="be-monthly-prog-lbl">0% of break-even covered</span>
+          <span id="be-monthly-margin-lbl">Margin: €0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANNUAL BREAK-EVEN PANEL -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;width:4px;height:100%;background:#74C0FC;border-radius:4px 0 0 4px"></div>
+      <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:1.2rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)">
+        📆 Annual Break-Even
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Annual Revenue</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--accent2)" id="be-ann-rev">€0</div>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Annual Break-Even</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:#74C0FC" id="be-ann-be">€0</div>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Annual Expenses</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text)" id="be-ann-exp">€0</div>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Annual Net Profit</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem" id="be-ann-profit">€0</div>
+        </div>
+      </div>
+      <div style="margin-top:1.2rem;padding-top:.8rem;border-top:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:.75rem;color:var(--muted)">Months above break-even</span>
+          <span style="font-size:.9rem;font-weight:600" id="be-months-above">0 / 12</span>
+        </div>
+        <div class="prog-wrap" style="margin-top:.4rem"><div class="prog-bar" id="be-annual-prog" style="width:0%;background:#74C0FC"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.3rem">
+          <span id="be-annual-prog-lbl">0% of annual break-even covered</span>
+          <span id="be-annual-margin-lbl">Gap: €0</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOP ROW: Revenue streams + Costs side by side -->
+  <div class="two-col" style="margin-bottom:1.5rem">
+    <div>
+      <!-- REVENUE STREAMS -->
+      <div class="card">
+        <div class="card-title"><span class="icon">💵</span>Revenue by Stream &amp; Month
+          <span style="font-size:.75rem;color:var(--muted);font-weight:400;margin-left:.5rem">Enter each source separately</span>
+        </div>
+        <div class="form-group" style="max-width:280px"><label>COGS % (applies to all revenue)</label>
+          <input type="number" id="be-cogs" value="30" min="0" max="100" oninput="calcBE()">
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl" style="margin-top:.5rem;min-width:860px">
+            <thead><tr>
+              <th style="min-width:130px">Stream</th>
+              <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th>
+              <th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th>
+              <th>Annual</th><th></th>
+            </tr></thead>
+            <tbody id="rev-streams-body"></tbody>
+            <tfoot>
+              <tr class="total-row" id="rev-total-row">
+                <td>TOTAL</td>
+                <td id="rt-jan">€0</td><td id="rt-feb">€0</td><td id="rt-mar">€0</td><td id="rt-apr">€0</td>
+                <td id="rt-may">€0</td><td id="rt-jun">€0</td><td id="rt-jul">€0</td><td id="rt-aug">€0</td>
+                <td id="rt-sep">€0</td><td id="rt-oct">€0</td><td id="rt-nov">€0</td><td id="rt-dec">€0</td>
+                <td id="rt-total">€0</td><td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:.8rem" onclick="addRevenueStream()">+ Add Stream</button>
+      </div>
+    </div>
+
+    <div>
+      <!-- FIXED COSTS -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🏛</span>Fixed Monthly Costs</div>
+        <div class="input-row">
+          <div class="form-group"><label>Rent / Lease</label><input type="number" id="fc-rent" value="8000" oninput="calcBE()"></div>
+          <div class="form-group"><label>Staff Wages</label><input type="number" id="fc-wages" value="12000" oninput="calcBE()"></div>
+          <div class="form-group"><label>Utilities</label><input type="number" id="fc-util" value="1500" oninput="calcBE()"></div>
+          <div class="form-group"><label>Insurance</label><input type="number" id="fc-ins" value="600" oninput="calcBE()"></div>
+          <div class="form-group"><label>Loan Repayments</label><input type="number" id="fc-loan" value="1200" oninput="calcBE()"></div>
+          <div class="form-group"><label>Marketing</label><input type="number" id="fc-mkt" value="500" oninput="calcBE()"></div>
+          <div class="form-group"><label>Equipment Lease</label><input type="number" id="fc-equip" value="800" oninput="calcBE()"></div>
+          <div class="form-group"><label>Other Fixed</label><input type="number" id="fc-other" value="700" oninput="calcBE()"></div>
+        </div>
+      </div>
+      <!-- VARIABLE COSTS -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🔁</span>Variable Monthly Costs</div>
+        <div class="input-row">
+          <div class="form-group"><label>F&amp;B Purchases</label><input type="number" id="vc-fb" value="13500" oninput="calcBE()"></div>
+          <div class="form-group"><label>Casual Wages</label><input type="number" id="vc-cw" value="3000" oninput="calcBE()"></div>
+          <div class="form-group"><label>Credit Card Fees</label><input type="number" id="vc-cc" value="450" oninput="calcBE()"></div>
+          <div class="form-group"><label>Cleaning &amp; Supplies</label><input type="number" id="vc-clean" value="350" oninput="calcBE()"></div>
+          <div class="form-group"><label>Packaging</label><input type="number" id="vc-pkg" value="200" oninput="calcBE()"></div>
+          <div class="form-group"><label>Other Variable</label><input type="number" id="vc-other" value="150" oninput="calcBE()"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- end be-section-monthly -->
+
+  <!-- BE sub-section: annual -->
+  <div id="be-section-annual" style="display:none">
+  <!-- MONTHLY BREAK-EVEN TABLE (full width) -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-title"><span class="icon">📅</span>Monthly Break-Even Summary</div>
+    <div style="overflow-x:auto">
+      <table class="tbl" style="min-width:780px">
+        <thead><tr>
+          <th>Month</th>
+          <th>Restaurant</th><th>Events</th><th>Catering</th><th>Workshops</th><th>Other</th>
+          <th>Total Revenue</th><th>Total Expenses</th><th>Net Profit</th><th>Break-Even</th><th>Status</th>
+        </tr></thead>
+        <tbody id="be-monthly-body"></tbody>
+        <tfoot><tr class="total-row">
+          <td>ANNUAL TOTAL</td>
+          <td id="bma-rest">€0</td><td id="bma-event">€0</td><td id="bma-cater">€0</td><td id="bma-work">€0</td><td id="bma-other">€0</td>
+          <td id="bmt-rev">€0</td><td id="bmt-exp">€0</td><td id="bmt-profit">€0</td><td id="bmt-be">€0</td><td></td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHART + ANNUAL DETAIL -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>Revenue vs Break-Even by Month</div>
+      <canvas id="be-chart" height="260"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span>Annual Summary</div>
+      <div id="be-results"></div>
+    </div>
+  </div>
+  </div><!-- end be-section-annual -->
+</div>
+
+<!-- =================== EXPENSES =================== -->
+<div id="expenses" class="page">
+  <p class="page-title">Expense <span>Tracker</span></p>
+  <p class="page-subtitle">Track budgeted vs actual spend. Variance calculates automatically.</p>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="kpi-label">Total Budget</div><div class="kpi-value" id="exp-budget-total">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Total Actual</div><div class="kpi-value" id="exp-actual-total">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Variance</div><div class="kpi-value" id="exp-var-total">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Annual Projection</div><div class="kpi-value blue" id="exp-annual">€0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span>Expense Detail <button class="btn btn-primary btn-sm" onclick="addExpenseRow()" style="margin-left:auto">+ Add Row</button></div>
+    <table class="tbl" id="exp-table">
+      <thead><tr>
+        <th>Category</th><th>Description</th>
+        <th>Budget (€)</th><th>Actual (€)</th>
+        <th>Variance (€)</th><th>Variance %</th>
+        <th>Annual (€)</th><th></th>
+      </tr></thead>
+      <tbody id="exp-body"></tbody>
+      <tfoot><tr class="total-row" id="exp-total-row">
+        <td colspan="2">TOTAL</td>
+        <td id="tf-budget">€0</td><td id="tf-actual">€0</td>
+        <td id="tf-var">€0</td><td id="tf-varp">0%</td>
+        <td id="tf-annual">€0</td><td></td>
+      </tr></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- =================== STOCK TAKE =================== -->
+<div id="stock" class="page">
+  <p class="page-title">Stock <span>Take</span></p>
+  <p class="page-subtitle">Kitchen and bar stock tracked separately — pull submissions from the employee app or enter manually.</p>
+
+  <!-- Supabase sync bar -->
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+    <div style="font-size:.8rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em;flex-shrink:0">🔗 Supabase Sync</div>
+    <div style="display:flex;gap:.5rem;flex:1;flex-wrap:wrap;align-items:center">
+      <input id="sb-url" type="text" placeholder="Supabase Project URL" value="https://phoocxomnrtnvuymekpa.supabase.co"
+        style="flex:2;min-width:180px;padding:.45rem .8rem;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:.82rem">
+      <input id="sb-key" type="password" placeholder="Anon API Key" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBob29jeG9tbnJ0bnZ1eW1la3BhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3Mzk5MTIsImV4cCI6MjA4ODMxNTkxMn0.r8d2J3EFXAcKzipwBGJt26GiWKf99uFmMNrvCHYm5Ug"
+        style="flex:2;min-width:180px;padding:.45rem .8rem;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:.82rem">
+      <select id="sb-period-select" style="padding:.45rem .8rem;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:.82rem">
+        <option>January</option><option>February</option><option>March</option>
+        <option>April</option><option>May</option><option selected>June</option>
+        <option>July</option><option>August</option><option>September</option>
+        <option>October</option><option>November</option><option>December</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="fetchStockFromSupabase()" id="sync-btn">⬇ Pull Latest</button>
+    </div>
+    <div id="sync-status" style="font-size:.78rem;color:var(--muted);width:100%"></div>
+  </div>
+
+  <!-- Submissions inbox -->
+  <div class="card" id="submissions-card" style="display:none;margin-bottom:1.2rem">
+    <div class="card-title" style="justify-content:space-between">
+      <span>📬 Staff Submissions</span>
+      <span style="font-size:.75rem;color:var(--muted);font-weight:400" id="submissions-count"></span>
+    </div>
+    <div id="submissions-list"></div>
+  </div>
+
+  <!-- Period selector -->
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+    <label style="font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Period</label>
+    <select id="st-period" style="width:auto;padding:.4rem .9rem;font-size:.85rem;background:var(--card);border:1px solid var(--border);border-radius:9px;color:var(--text)">
+      <option>January</option><option>February</option><option>March</option>
+      <option>April</option><option>May</option><option selected>June</option>
+      <option>July</option><option>August</option><option>September</option>
+      <option>October</option><option>November</option><option>December</option>
+    </select>
+  </div>
+
+  <!-- Combined KPIs -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem">
+    <div class="kpi"><div class="kpi-label">Total Opening Value</div><div class="kpi-value" id="st-open">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Total Purchases</div><div class="kpi-value" id="st-purch">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Total Closing Value</div><div class="kpi-value" id="st-close">€0</div></div>
+    <div class="kpi"><div class="kpi-label">Total COGS</div><div class="kpi-value" id="st-cogs">€0</div></div>
+  </div>
+
+  <!-- Split KPIs -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.4rem">
+      <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.8rem">🍳 Kitchen Summary</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem">
+        <div><div style="font-size:.7rem;color:var(--muted)">Opening</div><div style="font-weight:600;color:var(--accent2)" id="kit-open">€0</div></div>
+        <div><div style="font-size:.7rem;color:var(--muted)">Purchases</div><div style="font-weight:600;color:var(--accent2)" id="kit-purch">€0</div></div>
+        <div><div style="font-size:.7rem;color:var(--muted)">COGS</div><div style="font-weight:600;color:var(--green)" id="kit-cogs">€0</div></div>
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.4rem">
+      <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.8rem">🍷 Bar Summary</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem">
+        <div><div style="font-size:.7rem;color:var(--muted)">Opening</div><div style="font-weight:600;color:var(--accent2)" id="bar-open">€0</div></div>
+        <div><div style="font-size:.7rem;color:var(--muted)">Purchases</div><div style="font-weight:600;color:var(--accent2)" id="bar-purch">€0</div></div>
+        <div><div style="font-size:.7rem;color:var(--muted)">COGS</div><div style="font-weight:600;color:var(--green)" id="bar-cogs">€0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Internal Kitchen/Bar tabs -->
+  <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+    <button id="st-tab-kitchen" class="tab active" onclick="switchStockTab('kitchen',this)" style="flex:1;padding:.55rem;border-radius:9px;font-size:.85rem">🍳 Kitchen</button>
+    <button id="st-tab-bar" class="tab" onclick="switchStockTab('bar',this)" style="flex:1;padding:.55rem;border-radius:9px;font-size:.85rem">🍷 Bar</button>
+  </div>
+
+  <div id="stock-kitchen-section">
+  <!-- KITCHEN TABLE -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-title">
+      <span class="icon">🍳</span>Kitchen Stock
+      <button class="btn btn-primary btn-sm" onclick="addStockRow('kitchen')" style="margin-left:auto">+ Add Item</button>
+    </div>
+    <table class="tbl">
+      <thead><tr>
+        <th>Item</th><th>Unit</th>
+        <th>Open Qty</th><th>Open Value (€)</th>
+        <th>Purchases (€)</th><th>Close Qty</th><th>Close Value (€)</th>
+        <th>COGS (€)</th><th></th>
+      </tr></thead>
+      <tbody id="kitchen-body"></tbody>
+      <tfoot><tr class="total-row">
+        <td colspan="3">KITCHEN TOTALS</td>
+        <td id="kit-t-open">€0</td><td id="kit-t-purch">€0</td>
+        <td></td><td id="kit-t-close">€0</td>
+        <td id="kit-t-cogs">€0</td><td></td>
+      </tr></tfoot>
+    </table>
+  </div>
+
+  </div>
+  <div id="stock-bar-section">
+  <!-- BAR TABLE -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon">🍷</span>Bar Stock
+      <button class="btn btn-primary btn-sm" onclick="addStockRow('bar')" style="margin-left:auto">+ Add Item</button>
+    </div>
+    <table class="tbl">
+      <thead><tr>
+        <th>Item</th><th>Unit</th>
+        <th>Open Qty</th><th>Open Value (€)</th>
+        <th>Purchases (€)</th><th>Close Qty</th><th>Close Value (€)</th>
+        <th>COGS (€)</th><th></th>
+      </tr></thead>
+      <tbody id="bar-body"></tbody>
+      <tfoot><tr class="total-row">
+        <td colspan="3">BAR TOTALS</td>
+        <td id="bar-t-open">€0</td><td id="bar-t-purch">€0</td>
+        <td></td><td id="bar-t-close">€0</td>
+        <td id="bar-t-cogs">€0</td><td></td>
+      </tr></tfoot>
+    </table>
+  </div>
+  </div>
+</div>
+
+<!-- =================== FOOD COST =================== -->
+<div id="foodcost" class="page">
+  <p class="page-title">Food <span>Cost</span></p>
+  <p class="page-subtitle">Set cost targets and manage your ingredient price list.</p>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🎯</span>Target Settings</div>
+        <div class="input-row">
+          <div class="form-group"><label>Target Food Cost %</label><input type="number" id="fc-target" value="30" min="1" max="100" oninput="calcFoodCost()"></div>
+          <div class="form-group"><label>Labour Cost %</label><input type="number" id="fc-labour" value="10" min="0" max="50" oninput="calcFoodCost()"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="result-row highlight" style="margin-bottom:0">
+        <span class="result-label">Average Food Cost %</span>
+        <span class="result-value" id="avg-fc">0%</span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <div class="card-title"><span class="icon">🧂</span>Ingredient Price List <button class="btn btn-ghost btn-sm" onclick="addIngredient()" style="margin-left:auto">+ Add Ingredient</button></div>
+    <table class="tbl" id="ing-table">
+      <thead><tr><th>Ingredient</th><th>Unit</th><th>Pack Size</th><th>Pack Cost (€)</th><th>€/Unit</th></tr></thead>
+      <tbody id="ing-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =================== MENU PRICING =================== -->
+<div id="menupricing" class="page">
+  <p class="page-title">Menu <span>Pricing</span></p>
+  <p class="page-subtitle">Cost every dish and find the right sell price based on your food cost target.</p>
+  <div class="card">
+    <div class="card-title"><span class="icon">🍽</span>Menu Item Costing <button class="btn btn-primary btn-sm" onclick="addMenuItem()" style="margin-left:auto">+ Add Dish</button></div>
+    <div id="menu-items-list"></div>
+    <div class="sep"></div>
+    <div class="result-row highlight">
+      <span class="result-label">Average Food Cost %</span>
+      <span class="result-value" id="avg-fc-2">0%</span>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ============================================================
+// UTILS
+// ============================================================
+const $ = id => document.getElementById(id);
+const fmt = (n, d=0) => n == null ? '€0' : '€' + Math.abs(n).toLocaleString('de-DE', {minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtPct = n => (n*100).toFixed(1) + '%';
+const v = id => parseFloat($(id)?.value) || 0;
+
+function showPage(id, btn, section) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  $(id).classList.add('active');
+  btn.classList.add('active');
+
+  // Break-even: monthly vs annual sub-sections
+  if (id === 'breakeven') {
+    const monthly = $('be-section-monthly');
+    const annual  = $('be-section-annual');
+    if (monthly && annual) {
+      monthly.style.display = section === 'annual' ? 'none' : 'block';
+      annual.style.display  = section === 'annual' ? 'block' : 'none';
+    }
+  }
+
+  // Stock: default to kitchen on nav click
+  if (id === 'stock') {
+    const kitEl = $('stock-kitchen-section');
+    const barEl = $('stock-bar-section');
+    const tabKit = $('st-tab-kitchen');
+    const tabBar = $('st-tab-bar');
+    if (section === 'bar') {
+      kitEl.style.display = 'none'; barEl.style.display = 'block';
+      if(tabKit) tabKit.classList.remove('active');
+      if(tabBar) tabBar.classList.add('active');
+    } else {
+      kitEl.style.display = 'block'; barEl.style.display = 'none';
+      if(tabKit) tabKit.classList.add('active');
+      if(tabBar) tabBar.classList.remove('active');
+    }
+  }
+  updateDash();
+}
+
+function switchStockTab(section, btn) {
+  document.querySelectorAll('#stock .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  $('stock-kitchen-section').style.display = section === 'kitchen' ? 'block' : 'none';
+  $('stock-bar-section').style.display     = section === 'bar'     ? 'block' : 'none';
+}
+
+// Greeting
+const h = new Date().getHours();
+$('timeGreet').textContent = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+
+// ============================================================
+// BREAK-EVEN — Revenue Streams + Monthly/Annual
+// ============================================================
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const revStreamDefaults = [
+  {name:'Restaurant',   vals:[32000,28000,35000,38000,42000,45000,48000,50000,44000,40000,36000,30000]},
+  {name:'External Events', vals:[0,0,5000,0,8000,10000,12000,8000,6000,0,5000,0]},
+  {name:'Catering',     vals:[2000,2000,3000,4000,5000,5000,4000,4000,3000,3000,2000,4000]},
+  {name:'Workshops',    vals:[0,1500,1500,1500,0,0,0,0,1500,1500,1500,0]},
+];
+
+function buildRevenueStreams() {
+  const tbody = $('rev-streams-body');
+  tbody.innerHTML = '';
+  revStreamDefaults.forEach(s => addRevenueStreamData(s));
+}
+
+function addRevenueStreamData(s={}) {
+  const tbody = $('rev-streams-body');
+  const tr = document.createElement('tr');
+  const monthInputs = MONTHS.map((_,i) =>
+    `<td><input type="number" class="rs-month" value="${s.vals?s.vals[i]:0}" style="width:58px" oninput="calcBE()"></td>`
+  ).join('');
+  tr.innerHTML = `
+    <td><input value="${s.name||'New Stream'}" style="width:100px" oninput="calcBE()"></td>
+    ${monthInputs}
+    <td class="rs-total" style="color:var(--accent2);font-weight:600">€0</td>
+    <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();calcBE()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function addRevenueStream() { addRevenueStreamData(); calcBE(); }
+
+function getMonthlyRevenues() {
+  const totals = Array(12).fill(0);
+  document.querySelectorAll('#rev-streams-body tr').forEach(tr => {
+    const inputs = tr.querySelectorAll('.rs-month');
+    inputs.forEach((inp, i) => { totals[i] += parseFloat(inp.value)||0; });
+    // update row total
+    const rowTotal = Array.from(inputs).reduce((a,inp)=>a+(parseFloat(inp.value)||0),0);
+    const totCell = tr.querySelector('.rs-total');
+    if(totCell) totCell.textContent = fmt(rowTotal,0);
+  });
+  return totals;
+}
+
+function calcBE() {
+  const cogsPct = v('be-cogs') / 100;
+  const fixed = ['fc-rent','fc-wages','fc-util','fc-ins','fc-loan','fc-mkt','fc-equip','fc-other'].reduce((a,i)=>a+v(i),0);
+  const variable = ['vc-fb','vc-cw','vc-cc','vc-clean','vc-pkg','vc-other'].reduce((a,i)=>a+v(i),0);
+  const monthRevs = getMonthlyRevenues();
+
+  // Update stream totals row
+  const mids = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  monthRevs.forEach((r,i) => { const el = $('rt-'+mids[i]); if(el) el.textContent = fmt(r,0); });
+  const annualRev = monthRevs.reduce((a,b)=>a+b,0);
+  const el = $('rt-total'); if(el) el.textContent = fmt(annualRev,0);
+
+  // Break-even revenue (fixed / contribution margin ratio)
+  const varRatio = annualRev > 0 ? (variable*12) / annualRev : variable / Math.max(annualRev/12,1);
+  const beRev = fixed / (1 - cogsPct - (variable/Math.max(annualRev/12,1) / Math.max(annualRev/12,1)));
+  // Monthly break-even is constant (fixed costs don't change)
+  const monthlyBE = fixed / Math.max(1 - cogsPct - variable/Math.max(annualRev/12,1), 0.01);
+
+  // Build monthly summary table
+  const tbody = $('be-monthly-body');
+  if(tbody) {
+    tbody.innerHTML = '';
+    let annRev=0, annExp=0, annProfit=0;
+    monthRevs.forEach((rev, i) => {
+      const totalExp = fixed + variable + rev * cogsPct;
+      const netProfit = rev - totalExp;
+      const beThis = monthlyBE;
+      annRev+=rev; annExp+=totalExp; annProfit+=netProfit;
+      const above = rev >= beThis;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:500">${MONTHS[i]}</td>
+        <td style="color:var(--accent2)">${fmt(rev,0)}</td>
+        <td>${fmt(totalExp,0)}</td>
+        <td style="color:${netProfit>=0?'var(--green)':'var(--red)'};font-weight:600">${(netProfit>=0?'':'-')+fmt(netProfit,0)}</td>
+        <td style="color:#74C0FC">${fmt(beThis,0)}</td>
+        <td><span class="badge ${above?'badge-green':'badge-red'}">${above?'✓ Above':'✗ Below'}</span></td>`;
+      tbody.appendChild(tr);
+    });
+    if($('bmt-rev')) $('bmt-rev').textContent = fmt(annRev,0);
+    if($('bmt-exp')) $('bmt-exp').textContent = fmt(annExp,0);
+    if($('bmt-profit')) { $('bmt-profit').textContent = (annProfit>=0?'':'-')+fmt(annProfit,0); $('bmt-profit').style.color = annProfit>=0?'var(--green)':'var(--red)'; }
+    if($('bmt-be')) $('bmt-be').textContent = fmt(monthlyBE*12,0);
+  }
+
+  // ── MONTHLY PANEL ──
+  const avgRev = annualRev / 12;
+  const avgExp = monthRevs.reduce((a,rev)=>a+(fixed+variable+rev*cogsPct),0) / 12;
+  const avgProfit = avgRev - avgExp;
+  const monthlyProgPct = monthlyBE > 0 ? Math.min(avgRev / monthlyBE * 100, 100) : 0;
+  const monthlyMargin = avgRev - monthlyBE;
+
+  if($('be-avg-rev')) $('be-avg-rev').textContent = fmt(avgRev,0);
+  if($('be-avg-exp')) $('be-avg-exp').textContent = fmt(avgExp,0);
+  if($('be-avg-profit')) {
+    $('be-avg-profit').textContent = (avgProfit>=0?'':'-')+fmt(avgProfit,0);
+    $('be-avg-profit').style.color = avgProfit>=0 ? 'var(--green)' : 'var(--red)';
+  }
+  if($('be-monthly-be')) $('be-monthly-be').textContent = fmt(monthlyBE,0);
+  if($('be-monthly-prog')) $('be-monthly-prog').style.width = monthlyProgPct+'%';
+  if($('be-monthly-prog')) $('be-monthly-prog').style.background = monthlyProgPct>=100?'var(--green)':'var(--accent)';
+  if($('be-monthly-prog-lbl')) $('be-monthly-prog-lbl').textContent = monthlyProgPct.toFixed(0)+'% of break-even covered';
+  if($('be-monthly-margin-lbl')) $('be-monthly-margin-lbl').textContent = (monthlyMargin>=0?'Surplus: ':'Gap: ')+fmt(monthlyMargin,0);
+
+  // ── ANNUAL PANEL ──
+  const annualBE = monthlyBE * 12;
+  const annualExp = monthRevs.reduce((a,rev)=>a+(fixed+variable+rev*cogsPct),0);
+  const annProfit2 = annualRev - annualExp;
+  const monthsAbove = monthRevs.filter(rev=>rev>=monthlyBE).length;
+  const annualProgPct = annualBE > 0 ? Math.min(annualRev / annualBE * 100, 100) : 0;
+  const annualMargin = annualRev - annualBE;
+
+  if($('be-ann-rev')) $('be-ann-rev').textContent = fmt(annualRev,0);
+  if($('be-ann-exp')) $('be-ann-exp').textContent = fmt(annualExp,0);
+  if($('be-ann-be')) $('be-ann-be').textContent = fmt(annualBE,0);
+  if($('be-ann-profit')) {
+    $('be-ann-profit').textContent = (annProfit2>=0?'':'-')+fmt(annProfit2,0);
+    $('be-ann-profit').style.color = annProfit2>=0 ? 'var(--green)' : 'var(--red)';
+  }
+  if($('be-months-above')) $('be-months-above').textContent = monthsAbove+' / 12';
+  if($('be-months-above')) $('be-months-above').style.color = monthsAbove>=6?'var(--green)':'var(--red)';
+  if($('be-annual-prog')) $('be-annual-prog').style.width = annualProgPct+'%';
+  if($('be-annual-prog')) $('be-annual-prog').style.background = annualProgPct>=100?'#74C0FC':'var(--accent)';
+  if($('be-annual-prog-lbl')) $('be-annual-prog-lbl').textContent = annualProgPct.toFixed(0)+'% of annual break-even covered';
+  if($('be-annual-margin-lbl')) $('be-annual-margin-lbl').textContent = (annualMargin>=0?'Surplus: ':'Gap: ')+fmt(annualMargin,0);
+
+  // Current month detail (use avg)
+  const rev = avgRev;
+  const totalExp = fixed + variable + rev * cogsPct;
+  const netProfit = rev - totalExp;
+  const mos = rev > 0 ? (rev - monthlyBE) / rev : 0;
+  const rows = [
+    {label:'Avg Monthly Revenue', val:fmt(rev,2), cls:''},
+    {label:'COGS ('+v('be-cogs')+'%)', val:fmt(rev*cogsPct,2), cls:''},
+    {label:'Gross Profit', val:fmt(rev*(1-cogsPct),2), cls:''},
+    {label:'Fixed Costs', val:fmt(fixed,2), cls:''},
+    {label:'Variable Costs', val:fmt(variable,2), cls:''},
+    {label:'TOTAL EXPENSES', val:fmt(totalExp,2), cls:'highlight'},
+    {label:'NET PROFIT / (LOSS)', val:(netProfit>=0?'':'-')+fmt(netProfit,2), cls:netProfit>=0?'green-hl':'red-hl'},
+    {label:'Monthly Break-Even', val:fmt(monthlyBE,2), cls:'highlight'},
+    {label:'Margin of Safety', val:fmtPct(mos), cls:mos>=0.1?'green-hl':'red-hl'},
+  ];
+  if($('be-results')) $('be-results').innerHTML = rows.map(r =>
+    `<div class="result-row ${r.cls}"><span class="result-label">${r.label}</span><span class="result-value">${r.val}</span></div>`
+  ).join('');
+
+  drawBEChart(monthRevs, monthlyBE, fixed, variable, cogsPct);
+  updateDash();
+  return {rev: avgRev, totalExp, netProfit, beRev: monthlyBE, mos};
+}
+
+function drawBEChart(monthRevs, beRev, fixed, variable, cogsPct) {
+  const canvas = $('be-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 500;
+  const H = 240;
+  canvas.width = W; canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+
+  const pad = {l:50, r:20, t:20, b:36};
+  const chartW = W - pad.l - pad.r;
+  const chartH = H - pad.t - pad.b;
+  const maxVal = Math.max(...monthRevs, beRev) * 1.2;
+  const barW = chartW / 12 * 0.55;
+  const barGap = chartW / 12;
+
+  // Draw bars (revenue per month)
+  monthRevs.forEach((rev, i) => {
+    const x = pad.l + i * barGap + (barGap - barW) / 2;
+    const barH = maxVal > 0 ? (rev / maxVal) * chartH : 0;
+    const y = pad.t + chartH - barH;
+    const above = rev >= beRev;
+    ctx.shadowColor = (above ? '#06D6A0' : '#EF476F') + '55';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = above ? '#06D6A066' : '#EF476F66';
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, barH, [4,4,0,0]);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // month label
+    ctx.fillStyle = '#9A7A60';
+    ctx.font = '10px DM Sans, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(MONTHS[i], x + barW/2, H - 8);
+  });
+
+  // Break-even line
+  const beY = pad.t + chartH - (beRev / maxVal) * chartH;
+  ctx.beginPath();
+  ctx.strokeStyle = '#C1692A';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.moveTo(pad.l, beY);
+  ctx.lineTo(W - pad.r, beY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#C1692A';
+  ctx.font = 'bold 10px DM Sans, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Break-Even: ' + fmt(beRev,0), pad.l + 4, beY - 5);
+
+  // Y-axis labels
+  ctx.fillStyle = '#9A7A60';
+  ctx.font = '10px DM Sans, sans-serif';
+  ctx.textAlign = 'right';
+  [0, 0.25, 0.5, 0.75, 1].forEach(p => {
+    const yPos = pad.t + chartH * (1 - p);
+    ctx.fillText('€' + Math.round(maxVal * p / 1000) + 'k', pad.l - 4, yPos + 3);
+    ctx.beginPath();
+    ctx.strokeStyle = '#3D2518';
+    ctx.lineWidth = 1;
+    ctx.moveTo(pad.l, yPos);
+    ctx.lineTo(W - pad.r, yPos);
+    ctx.stroke();
+  });
+}
+
+// ============================================================
+// EXPENSES
+// ============================================================
+const expDefaults = [
+  {cat:'Food & Bev', desc:'Food Purchases', budget:8000},
+  {cat:'Food & Bev', desc:'Beverage Purchases', budget:3000},
+  {cat:'Labour', desc:'Kitchen Wages', budget:7000},
+  {cat:'Labour', desc:'FOH Wages', budget:5000},
+  {cat:'Labour', desc:'Management', budget:4000},
+  {cat:'Occupancy', desc:'Rent', budget:8000},
+  {cat:'Occupancy', desc:'Electricity', budget:900},
+  {cat:'Occupancy', desc:'Gas', budget:400},
+  {cat:'Operational', desc:'Equipment Maint.', budget:300},
+  {cat:'Operational', desc:'Cleaning', budget:250},
+  {cat:'Marketing', desc:'Social Media Ads', budget:400},
+  {cat:'Admin', desc:'Accounting', budget:300},
+  {cat:'Admin', desc:'Insurance', budget:600},
+  {cat:'Admin', desc:'Loan Repayment', budget:1200},
+];
+
+function buildExpenses() {
+  const tbody = $('exp-body');
+  tbody.innerHTML = '';
+  expDefaults.forEach((r,i) => {
+    const tr = document.createElement('tr');
+    tr.dataset.idx = i;
+    tr.innerHTML = `
+      <td><input value="${r.cat}" oninput="calcExpenses()"></td>
+      <td><input value="${r.desc}" oninput="calcExpenses()"></td>
+      <td><input type="number" class="exp-budget" value="${r.budget}" oninput="calcExpenses()"></td>
+      <td><input type="number" class="exp-actual" value="${r.budget}" oninput="calcExpenses()"></td>
+      <td class="exp-var" style="color:var(--muted)">€0</td>
+      <td class="exp-varp">0%</td>
+      <td class="exp-ann">€0</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeExpRow(this)">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+  calcExpenses();
+}
+
+function addExpenseRow() {
+  const tbody = $('exp-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input value="Other" oninput="calcExpenses()"></td>
+    <td><input value="New Expense" oninput="calcExpenses()"></td>
+    <td><input type="number" class="exp-budget" value="0" oninput="calcExpenses()"></td>
+    <td><input type="number" class="exp-actual" value="0" oninput="calcExpenses()"></td>
+    <td class="exp-var">€0</td><td class="exp-varp">0%</td><td class="exp-ann">€0</td>
+    <td><button class="btn btn-danger btn-sm" onclick="removeExpRow(this)">✕</button></td>`;
+  tbody.appendChild(tr);
+  calcExpenses();
+}
+
+function removeExpRow(btn) { btn.closest('tr').remove(); calcExpenses(); }
+
+function calcExpenses() {
+  let tBudget=0, tActual=0;
+  document.querySelectorAll('#exp-body tr').forEach(tr => {
+    const b = parseFloat(tr.querySelector('.exp-budget')?.value)||0;
+    const a = parseFloat(tr.querySelector('.exp-actual')?.value)||0;
+    const varVal = a - b;
+    const varP = b ? varVal/b : 0;
+    tr.querySelector('.exp-var').textContent = (varVal>=0?'+':'')+fmt(varVal,2);
+    tr.querySelector('.exp-var').style.color = varVal<=0 ? 'var(--green)' : 'var(--red)';
+    tr.querySelector('.exp-varp').textContent = (varP>=0?'+':'')+fmtPct(varP);
+    tr.querySelector('.exp-ann').textContent = fmt(a*12,0);
+    tBudget+=b; tActual+=a;
+  });
+  const tVar = tActual - tBudget;
+  $('exp-budget-total').textContent = fmt(tBudget,0);
+  $('exp-actual-total').textContent = fmt(tActual,0);
+  $('exp-var-total').textContent = (tVar>=0?'+':'')+fmt(tVar,0);
+  $('exp-var-total').className = 'kpi-value ' + (tVar<=0?'green':'red');
+  $('exp-annual').textContent = fmt(tActual*12,0);
+  $('tf-budget').textContent = fmt(tBudget,0);
+  $('tf-actual').textContent = fmt(tActual,0);
+  $('tf-var').textContent = (tVar>=0?'+':'')+fmt(tVar,0);
+  $('tf-varp').textContent = tBudget ? fmtPct(tVar/tBudget) : '0%';
+  $('tf-annual').textContent = fmt(tActual*12,0);
+  updateDash();
+  return tActual;
+}
+
+// ============================================================
+// STOCK TAKE
+// ============================================================
+const kitchenDefaults = [
+  {item:'Beef Sirloin',unit:'kg',oq:15,ov:330,purch:495,cq:12,cv:264},
+  {item:'Chicken Breast',unit:'kg',oq:20,ov:170,purch:255,cq:8,cv:68},
+  {item:'Salmon Fillet',unit:'kg',oq:8,ov:224,purch:336,cq:3,cv:84},
+  {item:'Pasta Dried',unit:'kg',oq:12,ov:42,purch:63,cq:6,cv:21},
+  {item:'Cream',unit:'L',oq:10,ov:42,purch:63,cq:4,cv:16.80},
+  {item:'Butter',unit:'kg',oq:5,ov:45,purch:67,cq:2,cv:18},
+  {item:'Eggs',unit:'doz',oq:12,ov:54,purch:81,cq:5,cv:22.50},
+  {item:'Olive Oil',unit:'L',oq:8,ov:96,purch:144,cq:4,cv:48},
+  {item:'Mixed Salad',unit:'kg',oq:5,ov:30,purch:45,cq:2,cv:12},
+  {item:'Coffee Beans',unit:'kg',oq:5,ov:175,purch:262,cq:2,cv:70},
+];
+
+const barDefaults = [
+  {item:'Red Wine',unit:'btl',oq:24,ov:432,purch:648,cq:10,cv:180},
+  {item:'White Wine',unit:'btl',oq:24,ov:360,purch:540,cq:12,cv:180},
+  {item:'Sparkling Wine',unit:'btl',oq:12,ov:240,purch:360,cq:6,cv:120},
+  {item:'Beer - Craft',unit:'case',oq:10,ov:550,purch:825,cq:4,cv:220},
+  {item:'Beer - Lager',unit:'case',oq:15,ov:600,purch:900,cq:6,cv:240},
+  {item:'Spirits - Gin',unit:'btl',oq:6,ov:210,purch:315,cq:3,cv:105},
+  {item:'Spirits - Vodka',unit:'btl',oq:6,ov:180,purch:270,cq:3,cv:90},
+  {item:'Spirits - Whiskey',unit:'btl',oq:4,ov:200,purch:300,cq:2,cv:100},
+  {item:'Soft Drinks',unit:'case',oq:15,ov:330,purch:495,cq:6,cv:132},
+  {item:'Juices',unit:'L',oq:20,ov:60,purch:90,cq:10,cv:30},
+  {item:'Syrups & Mixers',unit:'btl',oq:10,ov:80,purch:120,cq:5,cv:40},
+];
+
+function buildStockSection(defaults, tbodyId) {
+  const tbody = $(tbodyId);
+  tbody.innerHTML = '';
+  defaults.forEach(r => addStockRowData(r, tbodyId));
+}
+
+function buildStock() {
+  buildStockSection(kitchenDefaults, 'kitchen-body');
+  buildStockSection(barDefaults, 'bar-body');
+  calcStock();
+}
+
+function addStockRowData(r={}, tbodyId) {
+  const tbody = $(tbodyId);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input value="${r.item||'New Item'}" oninput="calcStock()"></td>
+    <td><input value="${r.unit||'kg'}" style="width:50px" oninput="calcStock()"></td>
+    <td><input type="number" class="st-oq" value="${r.oq||0}" oninput="calcStock()"></td>
+    <td><input type="number" class="st-ov" value="${r.ov||0}" oninput="calcStock()"></td>
+    <td><input type="number" class="st-pu" value="${r.purch||0}" oninput="calcStock()"></td>
+    <td><input type="number" class="st-cq" value="${r.cq||0}" oninput="calcStock()"></td>
+    <td><input type="number" class="st-cv" value="${r.cv||0}" oninput="calcStock()"></td>
+    <td class="st-cogs-c" style="color:var(--accent2)">€0</td>
+    <td><button class="btn btn-danger btn-sm" onclick="removeStockRow(this)">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function addStockRow(section) {
+  addStockRowData({}, section === 'kitchen' ? 'kitchen-body' : 'bar-body');
+  calcStock();
+}
+function removeStockRow(btn) { btn.closest('tr').remove(); calcStock(); }
+
+function calcSection(tbodyId) {
+  let tOv=0,tPu=0,tCv=0,tCogs=0;
+  document.querySelectorAll(`#${tbodyId} tr`).forEach(tr => {
+    const ov = parseFloat(tr.querySelector('.st-ov')?.value)||0;
+    const pu = parseFloat(tr.querySelector('.st-pu')?.value)||0;
+    const cv = parseFloat(tr.querySelector('.st-cv')?.value)||0;
+    const cogs = ov + pu - cv;
+    tr.querySelector('.st-cogs-c').textContent = fmt(cogs,2);
+    tOv+=ov; tPu+=pu; tCv+=cv; tCogs+=cogs;
+  });
+  return {tOv,tPu,tCv,tCogs};
+}
+
+function calcStock() {
+  const kit = calcSection('kitchen-body');
+  const bar = calcSection('bar-body');
+
+  // Kitchen totals
+  $('kit-t-open').textContent = fmt(kit.tOv,2);
+  $('kit-t-purch').textContent = fmt(kit.tPu,2);
+  $('kit-t-close').textContent = fmt(kit.tCv,2);
+  $('kit-t-cogs').textContent = fmt(kit.tCogs,2);
+  $('kit-open').textContent = fmt(kit.tOv,0);
+  $('kit-purch').textContent = fmt(kit.tPu,0);
+  $('kit-cogs').textContent = fmt(kit.tCogs,0);
+
+  // Bar totals
+  $('bar-t-open').textContent = fmt(bar.tOv,2);
+  $('bar-t-purch').textContent = fmt(bar.tPu,2);
+  $('bar-t-close').textContent = fmt(bar.tCv,2);
+  $('bar-t-cogs').textContent = fmt(bar.tCogs,2);
+  $('bar-open').textContent = fmt(bar.tOv,0);
+  $('bar-purch').textContent = fmt(bar.tPu,0);
+  $('bar-cogs').textContent = fmt(bar.tCogs,0);
+
+  // Combined KPIs
+  $('st-open').textContent = fmt(kit.tOv + bar.tOv, 0);
+  $('st-purch').textContent = fmt(kit.tPu + bar.tPu, 0);
+  $('st-close').textContent = fmt(kit.tCv + bar.tCv, 0);
+  $('st-cogs').textContent = fmt(kit.tCogs + bar.tCogs, 0);
+}
+
+// ============================================================
+// FOOD COST
+// ============================================================
+const ingDefaults = [
+  {name:'Beef Sirloin',unit:'kg',pack:1,cost:22},
+  {name:'Chicken Breast',unit:'kg',pack:1,cost:8.50},
+  {name:'Salmon',unit:'kg',pack:1,cost:28},
+  {name:'Pasta',unit:'kg',pack:5,cost:12.50},
+  {name:'Cream',unit:'L',pack:1,cost:4.20},
+  {name:'Eggs',unit:'each',pack:12,cost:4.50},
+  {name:'Olive Oil',unit:'L',pack:4,cost:48},
+  {name:'Mixed Greens',unit:'kg',pack:1,cost:6},
+];
+
+const menuDefaults = [
+  {name:'Beef Sirloin 250g', ingr:5.50, labor:2.00, price:50},
+  {name:'Chicken Parmigiana', ingr:4.20, labor:1.80, price:32},
+  {name:'Salmon & Salad', ingr:7.00, labor:2.00, price:45},
+  {name:'Pasta Carbonara', ingr:2.80, labor:1.50, price:28},
+  {name:'Caesar Salad', ingr:2.20, labor:1.00, price:22},
+  {name:'Burger & Chips', ingr:3.80, labor:1.80, price:24},
+  {name:'Fish & Chips', ingr:5.50, labor:2.00, price:35},
+];
+
+function buildIngredients() {
+  const tbody = $('ing-body');
+  tbody.innerHTML = '';
+  ingDefaults.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input value="${r.name}" oninput="calcFoodCost()"></td>
+      <td><input value="${r.unit}" style="width:50px" oninput="calcFoodCost()"></td>
+      <td><input type="number" class="ing-pack" value="${r.pack}" oninput="calcFoodCost()"></td>
+      <td><input type="number" class="ing-cost" value="${r.cost}" oninput="calcFoodCost()"></td>
+      <td class="ing-unit-cost" style="color:var(--accent2)">${fmt(r.cost/r.pack,2)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addIngredient() {
+  const tbody = $('ing-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input value="New Ingredient" oninput="calcFoodCost()"></td>
+    <td><input value="kg" style="width:50px" oninput="calcFoodCost()"></td>
+    <td><input type="number" class="ing-pack" value="1" oninput="calcFoodCost()"></td>
+    <td><input type="number" class="ing-cost" value="0" oninput="calcFoodCost()"></td>
+    <td class="ing-unit-cost">€0</td>`;
+  tbody.appendChild(tr);
+  calcFoodCost();
+}
+
+function buildMenuItems() {
+  const container = $('menu-items-list');
+  container.innerHTML = '';
+  menuDefaults.forEach(r => addMenuItemData(r));
+}
+
+function addMenuItemData(r={}) {
+  const target = v('fc-target') || 30;
+  const container = $('menu-items-list');
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.style.cssText = 'background:var(--surface);padding:1rem;margin-bottom:.8rem;';
+  div.innerHTML = `
+    <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+      <input value="${r.name||'New Dish'}" style="flex:2;min-width:120px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .7rem;color:var(--text);font-family:inherit" oninput="calcFoodCost()">
+      <div style="flex:1;min-width:100px"><label style="font-size:.7rem;color:var(--muted);display:block;margin-bottom:.2rem">Ingr. Cost ($)</label>
+        <input type="number" class="mi-ingr" value="${r.ingr||0}" style="width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .7rem;color:#0000FF;font-family:inherit" oninput="calcFoodCost()"></div>
+      <div style="flex:1;min-width:100px"><label style="font-size:.7rem;color:var(--muted);display:block;margin-bottom:.2rem">Labour ($)</label>
+        <input type="number" class="mi-labor" value="${r.labor||0}" style="width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .7rem;color:#0000FF;font-family:inherit" oninput="calcFoodCost()"></div>
+      <div style="flex:1;min-width:100px"><label style="font-size:.7rem;color:var(--muted);display:block;margin-bottom:.2rem">Sell Price ($)</label>
+        <input type="number" class="mi-price" value="${r.price||0}" style="width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .7rem;color:#0000FF;font-family:inherit" oninput="calcFoodCost()"></div>
+      <div style="flex:1;min-width:80px;text-align:center">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.2rem">Total Cost</div>
+        <div class="mi-total" style="font-weight:600;color:var(--accent2)">€0</div>
+      </div>
+      <div style="flex:1;min-width:80px;text-align:center">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.2rem">Food Cost %</div>
+        <div class="mi-fc-pct">0%</div>
+      </div>
+      <div style="flex:1;min-width:90px;text-align:center">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.2rem">Target Price</div>
+        <div class="mi-target-p" style="color:#74C0FC;font-weight:600">€0</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="this.closest('.card').remove();calcFoodCost()">✕</button>
+    </div>`;
+  container.appendChild(div);
+}
+
+function addMenuItem() { addMenuItemData(); calcFoodCost(); }
+
+function calcFoodCost() {
+  // Update ingredient unit costs
+  document.querySelectorAll('#ing-body tr').forEach(tr => {
+    const pack = parseFloat(tr.querySelector('.ing-pack')?.value)||1;
+    const cost = parseFloat(tr.querySelector('.ing-cost')?.value)||0;
+    const uc = tr.querySelector('.ing-unit-cost');
+    if(uc) uc.textContent = fmt(cost/pack,2);
+  });
+
+  const target = (v('fc-target')||30) / 100;
+  let fcPcts = [];
+
+  document.querySelectorAll('#menu-items-list .card').forEach(div => {
+    const ingr = parseFloat(div.querySelector('.mi-ingr')?.value)||0;
+    const labor = parseFloat(div.querySelector('.mi-labor')?.value)||0;
+    const price = parseFloat(div.querySelector('.mi-price')?.value)||0;
+    const overhead = (ingr + labor) * 0.10;
+    const total = ingr + labor + overhead;
+    const fcPct = price > 0 ? total / price : 0;
+    const targetPrice = target > 0 ? total / target : 0;
+
+    const totalEl = div.querySelector('.mi-total');
+    const fcEl = div.querySelector('.mi-fc-pct');
+    const tpEl = div.querySelector('.mi-target-p');
+    if(totalEl) totalEl.textContent = fmt(total,2);
+    if(fcEl) {
+      fcEl.textContent = fmtPct(fcPct);
+      fcEl.style.color = fcPct <= target ? 'var(--green)' : 'var(--red)';
+    }
+    if(tpEl) tpEl.textContent = fmt(targetPrice,2);
+    if(price > 0) fcPcts.push(fcPct);
+  });
+
+  const avg = fcPcts.length ? fcPcts.reduce((a,b)=>a+b,0)/fcPcts.length : 0;
+  $('avg-fc').textContent = fmtPct(avg);
+  $('avg-fc').style.color = avg <= target ? 'var(--green)' : 'var(--red)';
+  const avgFc2 = $('avg-fc-2');
+  if(avgFc2) { avgFc2.textContent = fmtPct(avg); avgFc2.style.color = avg <= target ? 'var(--green)' : 'var(--red)'; }
+  updateDash();
+  return avg;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function updateDash() {
+  const be = calcBE ? getBEData() : {};
+  const expActual = getExpData();
+  const avgFc = getAvgFcData();
+
+  const cogsPct = v('be-cogs')/100;
+  const fixed = ['fc-rent','fc-wages','fc-util','fc-ins','fc-loan','fc-mkt','fc-equip','fc-other'].reduce((a,i)=>a+v(i),0);
+  const variable = ['vc-fb','vc-cw','vc-cc','vc-clean','vc-pkg','vc-other'].reduce((a,i)=>a+v(i),0);
+  const monthRevs = getMonthlyRevenues ? getMonthlyRevenues() : Array(12).fill(0);
+  const rev = monthRevs.reduce((a,b)=>a+b,0) / 12;
+  const totalExp = fixed + variable + rev * cogsPct;
+  const netProfit = rev - totalExp;
+  const beRev = fixed / Math.max(1 - cogsPct - variable/Math.max(rev,1), 0.01);
+  const mos = rev > 0 ? (rev - beRev) / rev : 0;
+
+  $('dk-rev').textContent = fmt(rev,0);
+  $('dk-exp').textContent = fmt(totalExp,0);
+  $('dk-exp').className = 'kpi-value';
+  $('dk-profit').textContent = (netProfit>=0?'':'-')+fmt(netProfit,0);
+  $('dk-profit').className = 'kpi-value ' + (netProfit>=0?'green':'red');
+  $('dk-fc').textContent = fmtPct(avgFc);
+  $('dk-fc').className = 'kpi-value ' + (avgFc <= 0.33 ? 'green' : 'red');
+  $('dk-be').textContent = fmt(beRev,0);
+  $('dk-mos').textContent = fmtPct(mos);
+  $('dk-mos').className = 'kpi-value ' + (mos >= 0.1 ? 'green' : 'red');
+
+  // bars
+  const maxVal = Math.max(rev, totalExp, beRev, 1);
+  $('rev-bar').style.width = (rev/maxVal*100)+'%';
+  $('exp-bar').style.width = (totalExp/maxVal*100)+'%';
+  $('be-bar').style.width = (beRev/maxVal*100)+'%';
+  $('rev-bar-lbl').textContent = fmt(rev,0);
+  $('exp-bar-lbl').textContent = fmt(totalExp,0);
+  $('be-bar-lbl').textContent = fmt(beRev,0);
+
+  // health
+  const checks = [
+    {label:'Profit Status', ok: netProfit>0, msg: netProfit>0 ? 'Profitable ✓' : 'Operating at loss'},
+    {label:'Food Cost', ok: avgFc<=0.33, msg: avgFc<=0.33 ? 'Within target ✓' : 'Above target — review menu pricing'},
+    {label:'Break-Even Coverage', ok: rev>beRev, msg: rev>beRev ? 'Above break-even ✓' : 'Below break-even threshold'},
+    {label:'Margin of Safety', ok: mos>=0.1, msg: mos>=0.1 ? `${(mos*100).toFixed(1)}% buffer ✓` : 'Safety margin too low'},
+  ];
+  $('health-list').innerHTML = checks.map(c => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:.85rem;color:var(--muted)">${c.label}</span>
+      <span class="status"><span class="dot ${c.ok?'dot-green':'dot-red'}"></span>
+      <span style="font-size:.82rem;color:${c.ok?'var(--green)':'var(--red)'}">${c.msg}</span></span>
+    </div>`).join('');
+}
+
+function getBEData() { return {}; }
+function getExpData() {
+  let t=0;
+  document.querySelectorAll('.exp-actual').forEach(i => t += parseFloat(i.value)||0);
+  return t;
+}
+function getAvgFcData() {
+  let pcts=[], target=(v('fc-target')||30)/100;
+  document.querySelectorAll('#menu-items-list .card').forEach(div => {
+    const ingr=parseFloat(div.querySelector('.mi-ingr')?.value)||0;
+    const labor=parseFloat(div.querySelector('.mi-labor')?.value)||0;
+    const price=parseFloat(div.querySelector('.mi-price')?.value)||0;
+    if(price>0) pcts.push((ingr+labor+(ingr+labor)*.1)/price);
+  });
+  return pcts.length ? pcts.reduce((a,b)=>a+b,0)/pcts.length : 0;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+buildRevenueStreams();
+buildExpenses();
+buildStock();
+buildIngredients();
+buildMenuItems();
+calcBE();
+calcExpenses();
+calcStock();
+calcFoodCost();
+updateDash();
+// Default stock sub-section: kitchen visible, bar hidden
+$('stock-kitchen-section').style.display = 'block';
+$('stock-bar-section').style.display = 'none';
+// Default break-even to monthly
+if($('be-section-monthly')) $('be-section-monthly').style.display = 'block';
+if($('be-section-annual'))  $('be-section-annual').style.display  = 'none';
+
+window.addEventListener('resize', () => {
+  const canvas = $('be-chart');
+  if(canvas && canvas.closest('.page.active')) {
+    calcBE();
+  }
+});
+// ============================================================
+// SUPABASE SYNC — Pull stock takes from employee app
+// ============================================================
+async function fetchStockFromSupabase() {
+  const url = document.getElementById('sb-url')?.value?.trim();
+  const key = document.getElementById('sb-key')?.value?.trim();
+  const period = document.getElementById('sb-period-select')?.value;
+  const statusEl = $('sync-status');
+  const btn = $('sync-btn');
+
+  if (!url || url === 'YOUR_SUPABASE_URL' || !key) {
+    if(statusEl) statusEl.innerHTML = '<span style="color:var(--red)">⚠️ Please enter your Supabase URL and API key first.</span>';
+    return;
+  }
+
+  btn.textContent = 'Pulling...'; btn.disabled = true;
+  if(statusEl) statusEl.textContent = 'Fetching submissions...';
+
+  try {
+    const encodedPeriod = encodeURIComponent(period);
+    const res = await fetch(
+      `${url}/rest/v1/stock_takes?period=eq.${encodedPeriod}&order=submitted_at.desc`,
+      { headers: { 'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (!data.length) {
+      if(statusEl) statusEl.innerHTML = `<span style="color:var(--muted)">No submissions found for ${period}.</span>`;
+      btn.textContent = '⬇ Pull Latest'; btn.disabled = false;
+      return;
+    }
+
+    // Show submissions inbox
+    const card = $('submissions-card');
+    const list = $('submissions-list');
+    const countEl = $('submissions-count');
+    if(card) card.style.display = 'block';
+    if(countEl) countEl.textContent = `${data.length} submission${data.length>1?'s':''} for ${period}`;
+
+    if(list) {
+      list.innerHTML = data.map((s, idx) => {
+        const dt = new Date(s.submitted_at).toLocaleString('de-DE');
+        const kitchenSummary = Object.entries(s.kitchen||{}).filter(([,v])=>v>0).map(([k,v])=>`${k}: ${v}`).join(', ') || 'None entered';
+        const barSummary = Object.entries(s.bar||{}).filter(([,v])=>v>0).map(([k,v])=>`${k}: ${v}`).join(', ') || 'None entered';
+        return `
+          <div style="padding:.9rem 1rem;border-bottom:1px solid var(--border)${idx===data.length-1?';border:none':''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+              <span style="font-weight:600;font-size:.88rem">${s.staff_name}</span>
+              <span style="font-size:.72rem;color:var(--muted)">${dt}</span>
+            </div>
+            <div style="font-size:.78rem;color:var(--muted);margin-bottom:.2rem">🍳 <strong>Kitchen:</strong> ${kitchenSummary}</div>
+            <div style="font-size:.78rem;color:var(--muted);margin-bottom:${s.notes?'.2rem':'0'}">🍷 <strong>Bar:</strong> ${barSummary}</div>
+            ${s.notes ? `<div style="font-size:.78rem;color:var(--accent2);margin-top:.3rem">📝 ${s.notes}</div>` : ''}
+            <button class="btn btn-ghost btn-sm" style="margin-top:.6rem" onclick="loadSubmissionIntoStock(${idx}, ${JSON.stringify(data).replace(/"/g,'&quot;')})">
+              ↙ Load into Stock Take
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    if(statusEl) statusEl.innerHTML = `<span style="color:var(--green)">✓ Pulled ${data.length} submission(s) for ${period}.</span>`;
+  } catch(err) {
+    if(statusEl) statusEl.innerHTML = `<span style="color:var(--red)">⚠️ Error: ${err.message}. Check your URL and key.</span>`;
+  }
+  btn.textContent = '⬇ Pull Latest'; btn.disabled = false;
+}
+
+function loadSubmissionIntoStock(idx, dataStr) {
+  let data;
+  try { data = JSON.parse(dataStr.replace(/&quot;/g,'"')); } catch(e) { return; }
+  const s = data[idx];
+  if(!s) return;
+
+  // Load kitchen closing values
+  const kitchenMap = s.kitchen || {};
+  document.querySelectorAll('#kitchen-body tr').forEach(tr => {
+    const nameInp = tr.querySelector('input:first-child');
+    if(!nameInp) return;
+    const itemName = nameInp.value;
+    if(kitchenMap[itemName] !== undefined) {
+      const cvInp = tr.querySelector('.st-cv');
+      if(cvInp) { cvInp.value = kitchenMap[itemName]; }
+    }
+  });
+
+  // Load bar closing values
+  const barMap = s.bar || {};
+  document.querySelectorAll('#bar-body tr').forEach(tr => {
+    const nameInp = tr.querySelector('input:first-child');
+    if(!nameInp) return;
+    const itemName = nameInp.value;
+    if(barMap[itemName] !== undefined) {
+      const cvInp = tr.querySelector('.st-cv');
+      if(cvInp) { cvInp.value = barMap[itemName]; }
+    }
+  });
+
+  calcStock();
+  $('sync-status').innerHTML = `<span style="color:var(--green)">✓ Loaded ${s.staff_name}'s submission into stock take tables.</span>`;
+}
+
+
+</script>
+</body>
+</html>
